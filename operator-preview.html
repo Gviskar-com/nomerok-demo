@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Номерок — Превью оператора</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+    --color-bg-header: #003D7A;
+    --color-bg-content: #FFFFFF;
+    --color-bg-soft: #F4F6FA;
+    --color-bg-soft-hover: #E9ECF2;
+    --color-border: #DEE2E6;
+
+    --color-accent: #F2A900;
+    --color-accent-hover: #FFB91A;
+    --color-accent-soft: rgba(242,169,0,0.12);
+
+    --color-text-primary: #1A1A1A;
+    --color-text-secondary: #6C757D;
+    --color-text-tertiary: #9AA5B4;
+    --color-text-on-dark: #FFFFFF;
+    --color-text-on-dark-muted: #B8C5D6;
+
+    --color-success: #28A745;
+    --color-success-soft: rgba(40,167,69,0.10);
+    --color-warning: #FF9500;
+    --color-danger: #DC3545;
+    --color-danger-soft: rgba(220,53,69,0.08);
+
+    --radius: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --font-base: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: var(--font-base);
+    background: var(--color-bg-soft);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.ic { width: 18px; height: 18px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+.ic-sm { width: 14px; height: 14px; }
+
+header.app-header {
+    background: var(--color-bg-header);
+    color: var(--color-text-on-dark);
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    z-index: 10;
+}
+.app-header .left {
+    display: flex; align-items: center; gap: 14px;
+}
+.app-header .logo-mark {
+    background: var(--color-accent);
+    color: var(--color-bg-header);
+    border-radius: var(--radius-full);
+    font-weight: 800; font-size: 13px;
+    padding: 4px 12px;
+}
+.app-header .product-name {
+    font-size: 15px; font-weight: 700;
+}
+.app-header .right {
+    display: flex; align-items: center; gap: 20px;
+}
+.app-header .user-info {
+    display: flex; align-items: center; gap: 12px; font-size: 13px;
+}
+.app-header .user-info .avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+    border: 1px solid rgba(255,255,255,0.15);
+}
+.app-header .user-info .name { font-weight: 700; }
+.app-header .user-info .place { color: var(--color-text-on-dark-muted); font-size: 12px; }
+.app-header button {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: white;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font: inherit; font-size: 13px; cursor: pointer; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 6px;
+}
+.app-header button:hover { background: rgba(255,255,255,0.12); }
+
+main.workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px;
+    min-height: 0;
+}
+
+.queue-card {
+    background: var(--color-bg-content);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+}
+.queue-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--color-border);
+    display: flex; justify-content: space-between; align-items: center;
+}
+.queue-header h2 {
+    font-size: 14px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.06em;
+}
+.queue-header .count {
+    background: var(--color-bg-soft);
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    font-weight: 700; color: var(--color-bg-header); font-size: 13px;
+}
+.queue-list { overflow: auto; flex: 1; padding: 12px; }
+.queue-item {
+    background: var(--color-bg-soft);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+}
+.queue-item:hover {
+    background: var(--color-bg-soft-hover);
+    border-color: var(--color-border);
+}
+.queue-item .number {
+    font-size: 22px; font-weight: 800;
+    color: var(--color-bg-header);
+    min-width: 60px;
+    letter-spacing: -0.01em;
+}
+.queue-item .info { flex: 1; display: flex; flex-direction: column; }
+.queue-item .service { font-size: 13px; font-weight: 600; }
+.queue-item .wait {
+    font-size: 12px; color: var(--color-text-secondary);
+    margin-top: 2px;
+    display: flex; align-items: center; gap: 4px;
+}
+.queue-item .wait .ic { width: 12px; height: 12px; }
+.queue-item.priority-high {
+    border-left: 3px solid var(--color-warning);
+    background: rgba(255,149,0,0.04);
+}
+.queue-item .priority-marker { color: var(--color-warning); }
+
+.current-card {
+    background: var(--color-bg-content);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+}
+.current-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--color-border);
+}
+.current-header h2 {
+    font-size: 14px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.06em;
+}
+.current-body {
+    flex: 1; padding: 32px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    gap: 24px;
+}
+.current-body.empty .placeholder {
+    color: var(--color-text-tertiary);
+    font-size: 15px; font-weight: 600;
+    line-height: 1.5;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 12px;
+}
+.current-body.empty .placeholder .ic-empty {
+    width: 64px; height: 64px; opacity: 0.3;
+}
+
+.current-ticket {
+    background: var(--color-bg-soft);
+    border-radius: var(--radius-xl);
+    padding: 32px 40px;
+    border: 3px solid transparent;
+    width: 100%; max-width: 380px;
+    transition: all 0.25s;
+}
+.current-ticket.is-called {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    animation: pulse-call 1.2s ease-in-out infinite;
+}
+.current-ticket.is-progress {
+    border-color: var(--color-bg-header);
+    background: rgba(0, 61, 122, 0.06);
+}
+@keyframes pulse-call {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(242,169,0,0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(242,169,0,0); }
+}
+.current-ticket .number {
+    font-size: 76px; font-weight: 800;
+    color: var(--color-bg-header);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+.current-ticket .service-name {
+    font-size: 16px; color: var(--color-text-secondary);
+    font-weight: 600; margin-top: 8px;
+}
+.current-ticket .timer {
+    font-size: 28px; font-weight: 700;
+    color: var(--color-bg-header);
+    margin-top: 16px;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+}
+.current-ticket .timer .ic { width: 22px; height: 22px; }
+.current-ticket .called-info {
+    font-size: 12px; color: var(--color-warning);
+    font-weight: 700; margin-top: 12px;
+    text-transform: uppercase; letter-spacing: 0.1em;
+}
+
+.cta-block {
+    width: 100%; max-width: 380px;
+    display: flex; flex-direction: column; gap: 10px;
+}
+.btn {
+    border: none;
+    border-radius: var(--radius);
+    padding: 16px 22px;
+    font: inherit; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn .ic { width: 18px; height: 18px; }
+.btn-primary { background: var(--color-bg-header); color: white; }
+.btn-primary:hover { background: #002a55; }
+.btn-accent { background: var(--color-accent); color: var(--color-bg-header); }
+.btn-accent:hover { background: var(--color-accent-hover); }
+.btn-success { background: var(--color-bg-header); color: white; }
+.btn-success:hover { background: #002a55; }
+.btn-secondary {
+    background: var(--color-bg-soft);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+}
+.btn-secondary:hover { background: var(--color-bg-soft-hover); }
+.btn-danger {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+    border: 1px solid rgba(220,53,69,0.2);
+}
+.btn-danger:hover { background: rgba(220,53,69,0.14); }
+.btn-row { display: flex; gap: 8px; }
+.btn-row .btn { flex: 1; padding: 14px 16px; font-size: 13.5px; }
+
+.stats-strip {
+    background: var(--color-bg-soft);
+    border-top: 1px solid var(--color-border);
+    padding: 14px 24px;
+    display: flex; justify-content: space-around;
+    color: var(--color-text-secondary); font-size: 12px;
+}
+.stats-strip .stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.stats-strip .stat .val {
+    font-size: 18px; font-weight: 800;
+    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+}
+
+.controls {
+    background: #1a1a1a; color: white;
+    padding: 14px 20px;
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    border-top: 1px solid #333;
+}
+.controls .label { color: #888; font-size: 12px; margin-right: 6px; }
+.controls button {
+    background: #2a2a2a; border: 1px solid #444; color: white;
+    padding: 7px 13px; border-radius: 7px;
+    font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.controls button.primary { background: var(--color-accent); color: #003D7A; border-color: var(--color-accent); }
+.controls button:hover { background: #333; }
+.controls button.primary:hover { background: var(--color-accent-hover); }
+.controls a { color: var(--color-accent); margin-left: auto; font-size: 12px; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<svg style="display:none">
+    <symbol id="i-megaphone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l13-7v16L3 13z"/><line x1="3" y1="11" x2="3" y2="13"/><line x1="16" y1="9" x2="20" y2="9"/><line x1="16" y1="15" x2="20" y2="15"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+    <symbol id="i-redirect" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="14 4 18 8 14 12"/><path d="M18 8H8a4 4 0 0 0-4 4v8"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+</svg>
+
+<header class="app-header">
+    <div class="left">
+        <div class="logo-mark">Н</div>
+        <div class="product-name">Номерок</div>
+    </div>
+    <div class="right">
+        <div class="user-info">
+            <div class="avatar">ИИ</div>
+            <div>
+                <div class="name">Иванов И. И.</div>
+                <div class="place">Окно №1 · Оператор</div>
+            </div>
+        </div>
+        <button><svg class="ic ic-sm"><use href="#i-power"></use></svg> Выйти</button>
+    </div>
+</header>
+
+<main class="workspace">
+    <div class="queue-card">
+        <div class="queue-header">
+            <h2>Очередь</h2>
+            <div class="count" id="queueCount">8</div>
+        </div>
+        <div class="queue-list" id="queueList"></div>
+    </div>
+
+    <div class="current-card">
+        <div class="current-header">
+            <h2>Текущий талон</h2>
+        </div>
+        <div class="current-body" id="currentBody"></div>
+        <div class="stats-strip">
+            <div class="stat"><span class="val">23</span><span>Обслужено сегодня</span></div>
+            <div class="stat"><span class="val">5:42</span><span>Среднее время</span></div>
+            <div class="stat"><span class="val">02:14</span><span>Текущая сессия</span></div>
+        </div>
+    </div>
+</main>
+
+<div class="controls">
+    <span class="label">Состояние:</span>
+    <button class="primary" onclick="setIdle()">Idle</button>
+    <button onclick="setCalled()">Вызван</button>
+    <button onclick="setProgress()">Обслуживается</button>
+    <button onclick="setEmpty()">Пустая очередь</button>
+    <a href="screens.html">← Все превью</a>
+</div>
+
+<script>
+const ICO = (id, cls = 'ic') => `<svg class="${cls}"><use href="#i-${id}"></use></svg>`;
+
+const QUEUE_DATA = [
+    {n: 'А-16', service: 'Банковские карты', wait: '12 мин', priority: false},
+    {n: 'А-17', service: 'Банковские карты', wait: '10 мин', priority: false},
+    {n: 'А-18', service: 'Банковские карты', wait: '8 мин', priority: true},
+    {n: 'А-19', service: 'Банковские карты', wait: '6 мин', priority: false},
+    {n: 'А-20', service: 'Банковские карты', wait: '5 мин', priority: false},
+    {n: 'А-21', service: 'Банковские карты', wait: '3 мин', priority: false},
+    {n: 'А-22', service: 'Банковские карты', wait: '2 мин', priority: false},
+    {n: 'А-23', service: 'Банковские карты', wait: '1 мин', priority: false},
+];
+
+function renderQueue(items) {
+    const list = document.getElementById('queueList');
+    document.getElementById('queueCount').textContent = items.length;
+    list.innerHTML = items.map(t => `
+        <div class="queue-item ${t.priority ? 'priority-high' : ''}">
+            <div class="number">${t.n}</div>
+            <div class="info">
+                <div class="service">${t.service}</div>
+                <div class="wait">
+                    ${ICO('clock','ic ic-sm')}
+                    Ожидает ${t.wait}${t.priority ? ' · повышенный приоритет' : ''}
+                </div>
+            </div>
+            ${t.priority ? `<span class="priority-marker">${ICO('bolt','ic ic-sm')}</span>` : ''}
+        </div>
+    `).join('');
+}
+
+function setIdle() {
+    renderQueue(QUEUE_DATA);
+    document.getElementById('currentBody').className = 'current-body empty';
+    document.getElementById('currentBody').innerHTML = `
+        <div class="placeholder">
+            <svg class="ic ic-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9 11l2 2 4-4"/>
+            </svg>
+            Нет активного талона<br>Нажмите «Вызвать следующего»
+        </div>
+        <div class="cta-block">
+            <button class="btn btn-accent">${ICO('megaphone')} Вызвать следующего</button>
+        </div>
+    `;
+}
+
+function setCalled() {
+    renderQueue(QUEUE_DATA.slice(1));
+    document.getElementById('currentBody').className = 'current-body';
+    document.getElementById('currentBody').innerHTML = `
+        <div class="current-ticket is-called">
+            <div class="number">А-15</div>
+            <div class="service-name">Банковские карты</div>
+            <div class="called-info">Вызван 0:23 назад</div>
+        </div>
+        <div class="cta-block">
+            <button class="btn btn-primary">${ICO('play')} Начать обслуживание</button>
+            <div class="btn-row">
+                <button class="btn btn-secondary">${ICO('refresh')} Повтор</button>
+                <button class="btn btn-secondary">${ICO('redirect')} Перенаправить</button>
+            </div>
+            <button class="btn btn-danger">${ICO('x')} Отмена</button>
+        </div>
+    `;
+}
+
+function setProgress() {
+    renderQueue(QUEUE_DATA.slice(1));
+    document.getElementById('currentBody').className = 'current-body';
+    document.getElementById('currentBody').innerHTML = `
+        <div class="current-ticket is-progress">
+            <div class="number">А-15</div>
+            <div class="service-name">Банковские карты</div>
+            <div class="timer">${ICO('clock')} 02:14</div>
+        </div>
+        <div class="cta-block">
+            <button class="btn btn-success">${ICO('check')} Готово</button>
+            <button class="btn btn-danger">${ICO('x')} Отмена</button>
+        </div>
+    `;
+}
+
+function setEmpty() {
+    renderQueue([]);
+    document.getElementById('currentBody').className = 'current-body empty';
+    document.getElementById('currentBody').innerHTML = `
+        <div class="placeholder">
+            <svg class="ic ic-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            Очередь пуста<br>Ожидаем посетителей
+        </div>
+    `;
+}
+
+setIdle();
+</script>
+
+</body>
+</html>

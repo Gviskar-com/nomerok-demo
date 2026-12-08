@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Номерок — Превью регистратора</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+    --color-bg-header: #003D7A;
+    --color-bg-content: #FFFFFF;
+    --color-bg-soft: #F4F6FA;
+    --color-bg-soft-hover: #E9ECF2;
+    --color-border: #DEE2E6;
+    --color-accent: #F2A900;
+
+    --color-text-primary: #1A1A1A;
+    --color-text-secondary: #6C757D;
+    --color-text-tertiary: #9AA5B4;
+    --color-text-on-dark: #FFFFFF;
+    --color-text-on-dark-muted: #B8C5D6;
+
+    --color-success: #28A745;
+
+    --radius: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-full: 9999px;
+
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+
+    --font-base: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: var(--font-base);
+    background: #2a2a2a;
+    color: var(--color-text-primary);
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px;
+    gap: 16px;
+}
+
+.ic { stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.ic-sm { width: 14px; height: 14px; }
+
+.kiosk {
+    width: min(560px, 90vw);
+    aspect-ratio: 9 / 16;
+    background: var(--color-bg-soft);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+}
+
+.kiosk header {
+    background: var(--color-bg-header);
+    color: var(--color-text-on-dark);
+    padding: 20px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.kiosk header .row {
+    display: flex; align-items: center; justify-content: space-between;
+}
+.kiosk header .logo-wrap { display: flex; align-items: center; gap: 12px; }
+.kiosk header .logo-mark {
+    background: var(--color-accent);
+    color: var(--color-bg-header);
+    border-radius: var(--radius-full);
+    font-weight: 800; font-size: 14px;
+    padding: 4px 12px;
+}
+.kiosk header .org-name {
+    font-size: 17px; font-weight: 700; line-height: 1.2;
+}
+.kiosk header .org-subtitle {
+    font-size: 12px;
+    color: var(--color-text-on-dark-muted);
+    font-weight: 500;
+    margin-top: 2px;
+}
+.kiosk header .clock-mini {
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.kiosk main {
+    flex: 1;
+    overflow: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.screen-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--color-text-primary);
+    text-align: center;
+    letter-spacing: -0.01em;
+}
+.screen-sub {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    text-align: center;
+    margin-top: -10px;
+    font-weight: 500;
+}
+
+.service-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.service-tile {
+    background: var(--color-bg-content);
+    border: 2px solid transparent;
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.service-tile:hover {
+    border-color: var(--color-bg-header);
+}
+.service-tile:active {
+    background: var(--color-bg-soft-hover);
+    transform: scale(0.98);
+}
+.service-tile .tile-icon {
+    width: 52px; height: 52px;
+    border-radius: var(--radius);
+    background: rgba(0,61,122,0.06);
+    color: var(--color-bg-header);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.service-tile .tile-icon .ic { width: 26px; height: 26px; }
+.service-tile .tile-text {
+    flex: 1;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+}
+.service-tile .tile-letter {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--color-bg-header);
+    width: 40px;
+    text-align: center;
+    background: rgba(0,61,122,0.08);
+    border-radius: var(--radius);
+    padding: 6px 0;
+}
+
+.kiosk .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1.5px solid var(--color-border);
+    color: var(--color-text-secondary);
+    border-radius: var(--radius);
+    padding: 10px 16px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    align-self: flex-start;
+}
+.kiosk .back-btn:hover {
+    border-color: var(--color-bg-header);
+    color: var(--color-bg-header);
+}
+.kiosk .back-btn .ic { width: 16px; height: 16px; }
+
+.kiosk footer {
+    padding: 14px 24px;
+    background: var(--color-bg-content);
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.ticket-result {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding: 0 16px;
+}
+.ticket-result .label-top {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+}
+.ticket-result .number {
+    font-size: 130px;
+    font-weight: 800;
+    color: var(--color-bg-header);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin: 12px 0 6px;
+    font-variant-numeric: tabular-nums;
+}
+.ticket-result .service-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin-bottom: 22px;
+}
+.ticket-result .info {
+    background: var(--color-bg-content);
+    border-radius: var(--radius-lg);
+    padding: 14px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    width: 100%;
+    max-width: 340px;
+    border: 1px solid var(--color-border);
+}
+.ticket-result .info-row {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 14px;
+}
+.ticket-result .info-row .key { color: var(--color-text-secondary); }
+.ticket-result .info-row .val { font-weight: 700; }
+.ticket-result .printed {
+    margin-top: 18px;
+    background: rgba(40, 167, 69, 0.1);
+    color: var(--color-success);
+    padding: 10px 18px;
+    border-radius: var(--radius);
+    font-weight: 700;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.ticket-result .printed .ic { width: 18px; height: 18px; }
+
+.controls {
+    background: #1a1a1a;
+    color: white;
+    padding: 14px 20px;
+    border-radius: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.controls .label { color: #888; font-size: 13px; margin-right: 6px; }
+.controls button {
+    background: #2a2a2a;
+    border: 1px solid #444;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.controls button.primary { background: var(--color-accent); color: var(--color-bg-header); border-color: var(--color-accent); }
+.controls button:hover { background: #333; }
+.controls button.primary:hover { background: #FFB91A; }
+.controls a { color: var(--color-accent); margin-left: auto; font-size: 13px; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<svg style="display:none">
+    <symbol id="i-credit-card" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><line x1="2" y1="11" x2="22" y2="11"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><line x1="3" y1="13" x2="21" y2="13"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><polyline points="3 10 12 4 21 10"/><line x1="3" y1="20" x2="21" y2="20"/><line x1="6" y1="10" x2="6" y2="20"/><line x1="10" y1="10" x2="10" y2="20"/><line x1="14" y1="10" x2="14" y2="20"/><line x1="18" y1="10" x2="18" y2="20"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><circle cx="6" cy="12" r="0.5"/><circle cx="18" cy="12" r="0.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1"/><circle cx="17" cy="13" r="1.5"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l3 6-9 12L3 9z"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="12" y1="3" x2="12" y2="9"/><line x1="6" y1="3" x2="9" y2="9"/><line x1="18" y1="3" x2="15" y2="9"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.71 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.71A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M19 14l.75 2.25L22 17l-2.25.75L19 20l-.75-2.25L16 17l2.25-.75L19 14z"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+</svg>
+
+<div class="kiosk" id="kiosk"></div>
+
+<div class="controls">
+    <span class="label">Состояние:</span>
+    <button class="primary" onclick="showServices()">Список услуг</button>
+    <button onclick="showSubcategory()">Подкатегория</button>
+    <button onclick="showTicket()">Талон выдан</button>
+    <a href="screens.html">← Все превью</a>
+</div>
+
+<script>
+const ICO = (id, cls = 'ic') => `<svg class="${cls}"><use href="#i-${id}"></use></svg>`;
+
+const SERVICES = [
+    {icon: 'credit-card', title: 'Банковские карты', letter: 'А'},
+    {icon: 'briefcase', title: 'Кредиты', letter: 'Б'},
+    {icon: 'bank', title: 'Вклады и депозиты', letter: 'В'},
+    {icon: 'cash', title: 'Денежные переводы', letter: 'Г'},
+    {icon: 'lock', title: 'Сейфовые ячейки', letter: 'Д'},
+    {icon: 'wallet', title: 'Касса', letter: 'К'},
+];
+
+const SUBCATEGORIES = [
+    {icon: 'credit-card', title: 'Дебетовая карта', letter: 'А'},
+    {icon: 'gem', title: 'Премиальная карта', letter: 'А'},
+    {icon: 'sparkles', title: 'Кредитная карта', letter: 'А'},
+    {icon: 'plane', title: 'Карта для путешествий', letter: 'А'},
+];
+
+function header() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    return `
+    <header>
+        <div class="row">
+            <div class="logo-wrap">
+                <div class="logo-mark">Н</div>
+                <div>
+                    <div class="org-name">Многофункциональный центр</div>
+                    <div class="org-subtitle">г. Тверь · отделение №1</div>
+                </div>
+            </div>
+            <div class="clock-mini">${time}</div>
+        </div>
+    </header>`;
+}
+
+function footer() {
+    return `<footer>Часы работы: Пн—Пт 9:00—19:00 · Сб 10:00—15:00</footer>`;
+}
+
+function tilesHTML(items) {
+    return items.map(s => `
+        <div class="service-tile">
+            <div class="tile-icon">${ICO(s.icon)}</div>
+            <div class="tile-text">${s.title}</div>
+            <div class="tile-letter">${s.letter}</div>
+        </div>`).join('');
+}
+
+function showServices() {
+    document.getElementById('kiosk').innerHTML = `
+        ${header()}
+        <main>
+            <h1 class="screen-title">Выберите услугу</h1>
+            <div class="screen-sub">Нажмите для получения талона</div>
+            <div class="service-grid">${tilesHTML(SERVICES)}</div>
+        </main>
+        ${footer()}
+    `;
+}
+
+function showSubcategory() {
+    document.getElementById('kiosk').innerHTML = `
+        ${header()}
+        <main>
+            <button class="back-btn">${ICO('arrow-left','ic ic-sm')} Назад</button>
+            <h1 class="screen-title">Банковские карты</h1>
+            <div class="screen-sub">Выберите подкатегорию</div>
+            <div class="service-grid">${tilesHTML(SUBCATEGORIES)}</div>
+        </main>
+        ${footer()}
+    `;
+}
+
+function showTicket() {
+    document.getElementById('kiosk').innerHTML = `
+        ${header()}
+        <main>
+            <div class="ticket-result">
+                <div class="label-top">Ваш талон</div>
+                <div class="number">А-15</div>
+                <div class="service-name">Банковские карты</div>
+                <div class="info">
+                    <div class="info-row"><span class="key">Перед вами:</span><span class="val">4 человека</span></div>
+                    <div class="info-row"><span class="key">Ожидание:</span><span class="val">~30 минут</span></div>
+                    <div class="info-row"><span class="key">Время:</span><span class="val">${new Date().toLocaleTimeString('ru', {hour: '2-digit', minute: '2-digit'})}</span></div>
+                </div>
+                <div class="printed">${ICO('check')} Талон распечатан</div>
+            </div>
+        </main>
+        ${footer()}
+    `;
+}
+
+showServices();
+</script>
+
+</body>
+</html>

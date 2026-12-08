@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Номерок — Живая демонстрация всего сценария</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+    --color-bg-header: #003D7A;
+    --color-bg-content: #FFFFFF;
+    --color-bg-soft: #F4F6FA;
+    --color-bg-soft-hover: #E9ECF2;
+    --color-border: #DEE2E6;
+
+    --color-accent: #F2A900;
+    --color-accent-hover: #FFB91A;
+    --color-accent-soft: rgba(242,169,0,0.16);
+
+    --color-text-primary: #1A1A1A;
+    --color-text-secondary: #6C757D;
+    --color-text-tertiary: #9AA5B4;
+    --color-text-on-dark: #FFFFFF;
+    --color-text-on-dark-muted: #B8C5D6;
+
+    --color-success: #28A745;
+    --color-success-soft: rgba(40,167,69,0.12);
+    --color-warning: #FF9500;
+    --color-danger: #DC3545;
+
+    --radius: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --radius-full: 9999px;
+
+    --font-base: 'Manrope', -apple-system, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: var(--font-base);
+    background: #1a1f2e;
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+}
+
+.ic { stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.ic-sm { width: 14px; height: 14px; }
+.ic-md { width: 18px; height: 18px; }
+
+/* ===== TOP BAR ===== */
+.top-bar {
+    background: #0a0f1c;
+    color: white;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #1f2937;
+}
+.top-bar .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 14px;
+}
+.top-bar .brand .mark {
+    background: var(--color-accent);
+    color: var(--color-bg-header);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+}
+.top-bar .title {
+    color: #94a3b8;
+    font-size: 13px;
+}
+.top-bar .actions { margin-left: auto; display: flex; gap: 8px; }
+.top-bar button {
+    background: #1f2937;
+    border: 1px solid #374151;
+    color: white;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.top-bar button:hover { background: #374151; }
+.top-bar button.primary { background: var(--color-accent); color: var(--color-bg-header); border-color: var(--color-accent); }
+.top-bar button.primary:hover { background: var(--color-accent-hover); }
+.top-bar button.danger { background: #7f1d1d; border-color: #991b1b; }
+.top-bar a { color: var(--color-accent); font-size: 12px; text-decoration: none; }
+.top-bar .ic { width: 14px; height: 14px; }
+
+.guide-bar {
+    background: var(--color-accent);
+    color: var(--color-bg-header);
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    flex-shrink: 0;
+    transition: opacity 0.3s;
+}
+.guide-bar.hidden { display: none; }
+
+/* ===== STAGE ===== */
+.stage {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 320px 1fr 380px;
+    gap: 16px;
+    padding: 16px;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.zone {
+    background: #131826;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #1f2937;
+}
+.zone-label {
+    background: #1a2030;
+    color: #94a3b8;
+    padding: 8px 14px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #1f2937;
+}
+.zone-label .role-icon {
+    width: 14px; height: 14px;
+    color: var(--color-accent);
+    margin-right: 4px;
+    vertical-align: middle;
+}
+.zone-label .accent { color: var(--color-accent); }
+.zone-content { flex: 1; overflow: hidden; min-height: 0; }
+
+/* ===== REGISTRATOR ===== */
+.kiosk {
+    height: 100%;
+    background: var(--color-bg-soft);
+    display: flex;
+    flex-direction: column;
+}
+.kiosk header {
+    background: var(--color-bg-header);
+    color: white;
+    padding: 12px 14px;
+    flex-shrink: 0;
+}
+.kiosk header .row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.kiosk header .logo-mark {
+    background: var(--color-accent);
+    color: var(--color-bg-header);
+    border-radius: 999px;
+    font-weight: 800; font-size: 11px;
+    padding: 2px 8px;
+}
+.kiosk header .org { flex: 1; overflow: hidden; }
+.kiosk header .org-name {
+    font-size: 12px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kiosk header .org-sub {
+    font-size: 10px;
+    color: var(--color-text-on-dark-muted);
+}
+.kiosk header .clock-mini {
+    font-size: 16px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.kiosk-main {
+    flex: 1; padding: 14px;
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+    gap: 10px;
+}
+.kiosk-main .title {
+    font-size: 16px; font-weight: 800;
+    text-align: center; margin-bottom: 4px;
+}
+.kiosk-main .sub {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    text-align: center; margin-bottom: 8px;
+}
+.service-tile {
+    background: var(--color-bg-content);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.service-tile:hover { border-color: var(--color-bg-header); transform: translateX(2px); }
+.service-tile:active { transform: scale(0.97); }
+.service-tile .ico {
+    width: 36px; height: 36px;
+    background: rgba(0,61,122,0.06);
+    color: var(--color-bg-header);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.service-tile .ico .ic { width: 18px; height: 18px; }
+.service-tile .name { flex: 1; font-size: 13px; font-weight: 700; line-height: 1.2; }
+.service-tile .letter {
+    font-size: 16px; font-weight: 800;
+    color: var(--color-bg-header);
+    width: 28px;
+    text-align: center;
+    background: rgba(0,61,122,0.08);
+    border-radius: 6px;
+    padding: 4px 0;
+}
+
+.kiosk-result {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 16px; gap: 4px;
+}
+.kiosk-result .label {
+    font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--color-text-secondary); font-weight: 700;
+}
+.kiosk-result .number {
+    font-size: 80px;
+    font-weight: 800;
+    color: var(--color-bg-header);
+    line-height: 1;
+    margin: 8px 0;
+    letter-spacing: -0.04em;
+    animation: number-appear 0.4s ease;
+}
+.kiosk-result .service-name {
+    font-size: 13px; font-weight: 700;
+    color: var(--color-text-primary);
+    margin-bottom: 12px;
+}
+.kiosk-result .info {
+    background: var(--color-bg-content);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+.kiosk-result .printed {
+    margin-top: 10px;
+    background: var(--color-success-soft);
+    color: var(--color-success);
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    font-weight: 700; font-size: 12px;
+    display: inline-flex; align-items: center; gap: 6px;
+}
+.kiosk-result .printed .ic { width: 14px; height: 14px; }
+
+@keyframes number-appear {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* ===== BOARD ===== */
+.board {
+    height: 100%;
+    background: var(--color-bg-soft);
+    display: grid;
+    grid-template-rows: 60px 1fr 110px;
+    overflow: hidden;
+}
+.board-header {
+    background: var(--color-bg-header);
+    color: white;
+    padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.board-header .logo-wrap { display: flex; align-items: center; gap: 12px; }
+.board-header .logo-mark {
+    background: var(--color-accent);
+    color: var(--color-bg-header);
+    border-radius: 999px;
+    font-weight: 800; font-size: 13px;
+    padding: 4px 12px;
+}
+.board-header .org-name { font-size: 16px; font-weight: 700; }
+.board-header .org-sub { font-size: 11px; color: var(--color-text-on-dark-muted); }
+.board-header .clock { display: flex; align-items: baseline; gap: 14px; }
+.board-header .time { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.board-header .date { font-size: 12px; color: var(--color-text-on-dark-muted); }
+
+.board-main {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 240px;
+    gap: 16px;
+    min-height: 0;
+}
+.current-call {
+    background: white;
+    border-radius: var(--radius-xl);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 16px;
+    transition: all 0.3s ease;
+}
+.current-call.empty { color: var(--color-text-tertiary); }
+.current-call .label, .current-call .wp-label {
+    font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--color-text-secondary);
+    font-weight: 700;
+}
+.current-call .number {
+    font-size: 110px;
+    font-weight: 800;
+    color: var(--color-bg-header);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin: 6px 0 4px;
+    font-variant-numeric: tabular-nums;
+    animation: number-appear 0.4s ease;
+}
+.current-call .arrow {
+    margin: 4px 0;
+    color: var(--color-accent);
+}
+.current-call .arrow .ic { width: 22px; height: 22px; }
+.current-call .workplace {
+    font-size: 56px;
+    font-weight: 800;
+    color: var(--color-bg-header);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+.current-call.calling {
+    background: var(--color-accent);
+    box-shadow: 0 0 40px rgba(242,169,0,0.6);
+    animation: pulse-call 1s ease-in-out infinite;
+}
+.current-call.calling .label,
+.current-call.calling .wp-label { color: rgba(0,0,0,0.55); }
+@keyframes pulse-call {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+}
+.current-call .empty-text {
+    font-size: 16px; font-weight: 700;
+    color: var(--color-text-tertiary);
+    text-align: center;
+}
+
+.board-tickets {
+    background: white;
+    border-radius: var(--radius-xl);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    padding: 14px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+}
+.board-tickets .heading {
+    font-size: 11px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--color-text-secondary);
+    padding: 0 4px 10px;
+    border-bottom: 1px solid var(--color-border);
+    display: flex; justify-content: space-between; align-items: center;
+}
+.board-tickets .heading .count {
+    background: var(--color-bg-soft);
+    padding: 2px 10px;
+    border-radius: 999px;
+    color: var(--color-bg-header);
+    font-size: 12px;
+}
+.board-tickets ul { list-style: none; overflow-y: auto; }
+.board-tickets li {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 4px;
+    font-size: 18px; font-weight: 800;
+    border-bottom: 1px solid var(--color-border);
+}
+.board-tickets li:last-child { border: 0; }
+.board-tickets li .arr { font-size: 12px; font-weight: 400; color: var(--color-text-tertiary); }
+.board-tickets li .wp { color: var(--color-bg-header); }
+.board-tickets .empty-q {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    color: var(--color-text-tertiary); font-size: 13px; font-weight: 600;
+    padding: 20px;
+}
+
+.board-footer {
+    background: white;
+    margin: 0 16px 16px;
+    border-radius: var(--radius-lg);
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 12px;
+    padding: 0;
+}
+.board-footer .gallery {
+    background: linear-gradient(135deg, #1a3a6e, #003D7A 50%, #002554);
+    border-radius: var(--radius-lg);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; text-align: center;
+    padding: 0 16px;
+    position: relative; overflow: hidden;
+}
+.board-footer .gallery::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 30% 30%, rgba(242,169,0,0.2), transparent 50%);
+}
+.board-footer .gallery span { position: relative; z-index: 1; }
+.board-footer .marquee {
+    background: var(--color-bg-header);
+    color: white;
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+    display: flex; align-items: center; gap: 10px;
+    overflow: hidden;
+}
+.board-footer .marquee .ic-info {
+    background: var(--color-accent);
+    color: var(--color-bg-header);
+    border-radius: 999px;
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.board-footer .marquee .ic-info .ic { width: 14px; height: 14px; }
+.board-footer .marquee .txt { font-size: 11px; font-weight: 600; line-height: 1.3; }
+
+/* ===== OPERATOR ===== */
+.operator {
+    height: 100%;
+    background: var(--color-bg-soft);
+    display: grid;
+    grid-template-rows: 50px 1fr;
+    overflow: hidden;
+}
+.operator-header {
+    background: var(--color-bg-header);
+    color: white;
+    padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.operator-header .user {
+    display: flex; align-items: center; gap: 10px;
+}
+.operator-header .avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 11px;
+    border: 1px solid rgba(255,255,255,0.15);
+}
+.operator-header .name { font-size: 13px; font-weight: 700; }
+.operator-header .place { font-size: 10px; color: var(--color-text-on-dark-muted); }
+
+.operator-body {
+    padding: 12px;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 12px;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.operator-queue {
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+}
+.operator-queue .heading {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-border);
+    display: flex; justify-content: space-between; align-items: center;
+}
+.operator-queue .heading h3 {
+    font-size: 12px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.05em;
+}
+.operator-queue .heading .count {
+    background: var(--color-bg-soft);
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-weight: 700; font-size: 12px;
+    color: var(--color-bg-header);
+}
+.operator-queue .list { flex: 1; overflow-y: auto; padding: 8px; }
+.operator-queue .item {
+    background: var(--color-bg-soft);
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 6px;
+    animation: slide-in 0.3s ease;
+}
+.operator-queue .item .num {
+    font-size: 16px; font-weight: 800;
+    color: var(--color-bg-header);
+    min-width: 44px;
+}
+.operator-queue .item .info { flex: 1; }
+.operator-queue .item .svc { font-size: 11px; font-weight: 700; }
+.operator-queue .item .wait { font-size: 10px; color: var(--color-text-secondary); }
+.operator-queue .empty-list {
+    padding: 30px 10px;
+    text-align: center;
+    color: var(--color-text-tertiary);
+    font-size: 12px; font-weight: 600;
+}
+
+@keyframes slide-in {
+    from { transform: translateX(20px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.operator-current {
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    padding: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+}
+.operator-current .ticket-card {
+    background: var(--color-bg-soft);
+    border-radius: 10px;
+    padding: 14px;
+    border: 3px solid transparent;
+    text-align: center;
+    transition: all 0.25s;
+}
+.operator-current .ticket-card.called {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    animation: pulse-border 1.2s ease-in-out infinite;
+}
+.operator-current .ticket-card.progress {
+    border-color: var(--color-bg-header);
+    background: rgba(0, 61, 122, 0.06);
+}
+@keyframes pulse-border {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(242,169,0,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(242,169,0,0); }
+}
+.operator-current .ticket-card .num {
+    font-size: 36px; font-weight: 800;
+    color: var(--color-bg-header);
+    line-height: 1;
+}
+.operator-current .ticket-card .svc {
+    font-size: 11px; color: var(--color-text-secondary);
+    font-weight: 700; margin-top: 4px;
+}
+.operator-current .ticket-card .timer {
+    font-size: 18px; color: var(--color-bg-header);
+    font-weight: 800; margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex; align-items: center; gap: 6px; justify-content: center;
+}
+.operator-current .ticket-card .timer .ic { width: 16px; height: 16px; }
+.operator-current .ticket-card .called-info {
+    font-size: 10px; color: var(--color-warning);
+    font-weight: 800; margin-top: 4px;
+    text-transform: uppercase; letter-spacing: 0.1em;
+}
+.operator-current .placeholder {
+    background: var(--color-bg-soft);
+    border-radius: 10px;
+    padding: 24px 14px;
+    text-align: center;
+    color: var(--color-text-tertiary);
+    font-size: 12px; font-weight: 600;
+}
+
+.op-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    font: inherit; font-size: 12px; font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.op-btn .ic { width: 14px; height: 14px; }
+.op-btn-primary { background: var(--color-bg-header); color: white; }
+.op-btn-primary:hover { background: #002a55; }
+.op-btn-accent { background: var(--color-accent); color: var(--color-bg-header); }
+.op-btn-accent:hover { background: var(--color-accent-hover); }
+.op-btn-success { background: var(--color-bg-header); color: white; }
+.op-btn-success:hover { background: #002a55; }
+.op-btn-secondary {
+    background: var(--color-bg-soft);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+}
+.op-btn-secondary:hover { background: var(--color-bg-soft-hover); }
+.op-btn-danger {
+    background: rgba(220,53,69,0.1);
+    color: var(--color-danger);
+    border: 1px solid rgba(220,53,69,0.2);
+}
+.op-btn-danger:hover { background: rgba(220,53,69,0.16); }
+
+.btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.flash-event {
+    position: fixed;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--color-bg-header);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    opacity: 0; pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 9999;
+}
+.flash-event.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-10px);
+}
+
+:root{--font-base:system-ui,-apple-system,"Segoe UI",sans-serif}
+.demo-tag{font-size:9px;color:#fec45b;border:1px solid #6a532d;border-radius:4px;padding:2px 4px;letter-spacing:.06em}
+.stage{grid-template-columns:minmax(232px,.92fr) minmax(0,3fr) minmax(250px,1fr);gap:10px;padding:10px}
+.service-tile{width:100%;font:inherit;text-align:left;color:inherit}
+:focus-visible{outline:2px solid #ed9700;outline-offset:2px}
+.top-bar .actions{flex-wrap:wrap}
+@media (max-width:1180px){
+  .zone-label>span:nth-child(2){display:none}
+  .stage{grid-template-columns:minmax(196px,.95fr) minmax(0,2.4fr) minmax(224px,1fr)}
+}
+@media (max-width:900px){
+  body{height:auto;min-height:100vh;overflow:auto}
+  .top-bar{height:auto;flex-wrap:wrap}
+  .stage{grid-template-columns:minmax(0,1fr);width:min(100%,720px);margin:0 auto;overflow:visible;}
+  .zone{min-height:0}
+  .zone:nth-child(1){min-height:440px}
+  .zone:nth-child(2){min-height:390px}
+  .zone:nth-child(3){min-height:370px}
+  .board-header .date{display:none}
+  .board-main{min-height:210px}
+  .board-header .org-name{font-size:14px}
+}
+@media (max-width:420px){.top-bar{padding:10px}.stage{padding:8px}.zone-label{padding:8px 10px}.board-header{padding:12px}.board-header .time{font-size:17px}.board-main,.board-footer{gap:7px}.board-footer .marquee{padding:8px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (min-width:901px){.zone-label{height:45px;flex-shrink:0}.zone-label span{min-width:0}}
+</style>
+</head>
+<body>
+
+<svg style="display:none">
+    <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+    <symbol id="i-volume-off" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+    <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3 11l13-7v16L3 13z"/><line x1="3" y1="11" x2="3" y2="13"/><line x1="16" y1="9" x2="20" y2="9"/><line x1="16" y1="15" x2="20" y2="15"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-redirect" viewBox="0 0 24 24"><polyline points="14 4 18 8 14 12"/><path d="M18 8H8a4 4 0 0 0-4 4v8"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    <symbol id="i-credit-card" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><line x1="2" y1="11" x2="22" y2="11"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><line x1="3" y1="13" x2="21" y2="13"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><polyline points="3 10 12 4 21 10"/><line x1="3" y1="20" x2="21" y2="20"/><line x1="6" y1="10" x2="6" y2="20"/><line x1="10" y1="10" x2="10" y2="20"/><line x1="14" y1="10" x2="14" y2="20"/><line x1="18" y1="10" x2="18" y2="20"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1"/><circle cx="17" cy="13" r="1.5"/></symbol>
+</svg>
+
+<div class="top-bar">
+    <div class="brand">
+        <span class="mark">Н</span>
+        <span>Номерок</span><span class="demo-tag">ДЕМО</span>
+    </div>
+    <div class="title">Живая демонстрация · посетитель → оператор → табло</div>
+    <div class="actions">
+        <button class="primary" id="btnAutoDemo"><svg class="ic"><use href="#i-play"></use></svg> Авто-демо</button>
+        <button id="btnVoice" aria-pressed="false" title="Включить/выключить голос"><svg class="ic"><use href="#i-volume"></use></svg> Голос</button>
+        <button class="danger" onclick="resetAll()"><svg class="ic"><use href="#i-refresh"></use></svg> Сброс</button>
+        <a href="screens.html">Все экраны</a>
+    </div>
+</div>
+
+<div class="guide-bar hidden" id="guideBar">Сейчас: посетитель выбирает услугу...</div>
+
+<div class="stage">
+
+    <div class="zone">
+        <div class="zone-label">
+            <span><svg class="ic role-icon"><use href="#i-smartphone"></use></svg> Терминал посетителя <span class="accent">/registrator</span></span>
+            <span>Сенсорный экран</span>
+        </div>
+        <div class="zone-content">
+            <div class="kiosk">
+                <header>
+                    <div class="row">
+                        <span class="logo-mark">Н</span>
+                        <div class="org">
+                            <div class="org-name">МФЦ</div>
+                            <div class="org-sub">Тверь · отд. №1</div>
+                        </div>
+                        <div class="clock-mini" id="kioskClock">14:32</div>
+                    </div>
+                </header>
+                <div id="kioskMain" class="kiosk-main"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="zone">
+        <div class="zone-label">
+            <span><svg class="ic role-icon"><use href="#i-monitor"></use></svg> Информационное табло <span class="accent">/board</span></span>
+            <span>Большой экран в зале</span>
+        </div>
+        <div class="zone-content">
+            <div class="board">
+                <div class="board-header">
+                    <div class="logo-wrap">
+                        <span class="logo-mark">Н</span>
+                        <div>
+                            <div class="org-name">Многофункциональный центр</div>
+                            <div class="org-sub">г. Тверь · отделение №1</div>
+                        </div>
+                    </div>
+                    <div class="clock">
+                        <div class="time" id="boardTime">14:32</div>
+                        <div class="date" id="boardDate">Пятница, 23 января</div>
+                    </div>
+                </div>
+                <div class="board-main">
+                    <div class="current-call" id="boardCurrent">
+                        <div class="empty-text">Ожидаем посетителей</div>
+                    </div>
+                    <div class="board-tickets">
+                        <div class="heading">
+                            <span>Очередь</span>
+                            <span class="count" id="boardQueueCount">0</span>
+                        </div>
+                        <ul id="boardQueue"></ul>
+                    </div>
+                </div>
+                <div class="board-footer">
+                    <div class="gallery"><span>Информационный слайд</span></div>
+                    <div class="marquee">
+                        <div class="ic-info"><svg class="ic"><use href="#i-info"></use></svg></div>
+                        <div class="txt">Часы работы:<br>Пн—Пт 9:00—19:00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="zone">
+        <div class="zone-label">
+            <span><svg class="ic role-icon"><use href="#i-laptop"></use></svg> АРМ оператора <span class="accent">/operator</span></span>
+            <span>Окно №1</span>
+        </div>
+        <div class="zone-content">
+            <div class="operator">
+                <div class="operator-header">
+                    <div class="user">
+                        <div class="avatar">ИИ</div>
+                        <div>
+                            <div class="name">Иванов И.</div>
+                            <div class="place">Окно №1 · Оператор</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="operator-body">
+                    <div class="operator-queue">
+                        <div class="heading">
+                            <h3>Очередь</h3>
+                            <div class="count" id="opQueueCount">0</div>
+                        </div>
+                        <div class="list" id="opQueueList"></div>
+                    </div>
+                    <div class="operator-current" id="opCurrent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="flash-event" id="flashEvent" role="status" aria-live="polite"></div>
+
+<script>
+const ICO = (id, cls = 'ic') => `<svg class="${cls}"><use href="#i-${id}"></use></svg>`;
+
+let demoRun = 0;
+const state = {
+    counters: {},
+    queue: [],
+    operator: { ticket: null, status: 'idle', startedAt: null, calledAt: null },
+    callsLog: [],
+    workplace: '01',
+    voiceOn: false,
+    autoDemo: false,
+};
+
+const SERVICES = [
+    {icon: 'credit-card', title: 'Банковские карты', prefix: 'А'},
+    {icon: 'briefcase',   title: 'Кредиты',          prefix: 'Б'},
+    {icon: 'bank',        title: 'Вклады',           prefix: 'В'},
+    {icon: 'cash',        title: 'Переводы',         prefix: 'Г'},
+    {icon: 'wallet',      title: 'Касса',            prefix: 'К'},
+];
+
+let nextId = 1;
+let opTimerInterval = null;
+let opCallTimerInterval = null;
+
+function flash(text) {
+    const el = document.getElementById('flashEvent');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(flash._t);
+    flash._t = setTimeout(() => el.classList.remove('show'), 2000);
+}
+function setGuide(text) {
+    const el = document.getElementById('guideBar');
+    if (!text) { el.classList.add('hidden'); }
+    else { el.classList.remove('hidden'); el.textContent = text; }
+}
+
+function speak(text) {
+    if (!state.voiceOn || !('speechSynthesis' in window)) return;
+    try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ru-RU';
+        u.rate = 1.0;
+        const voices = window.speechSynthesis.getVoices();
+        const ru = voices.find(v => /^ru/i.test(v.lang));
+        if (ru) u.voice = ru;
+        window.speechSynthesis.speak(u);
+    } catch {}
+}
+
+function updateClocks() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    document.getElementById('kioskClock').textContent = time;
+    document.getElementById('boardTime').textContent = time;
+    const days = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+    const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    document.getElementById('boardDate').textContent = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]}`;
+}
+
+let kioskTimer = null;
+function renderKiosk(view = 'services', ticket = null) {
+    const main = document.getElementById('kioskMain');
+    if (kioskTimer) { clearTimeout(kioskTimer); kioskTimer = null; }
+
+    if (view === 'services') {
+        main.innerHTML = `
+            <div class="title">Выберите услугу</div>
+            <div class="sub">Нажмите для получения талона</div>
+            ${SERVICES.map((s, idx) => `
+                <button type="button" class="service-tile" data-idx="${idx}">
+                    <div class="ico">${ICO(s.icon)}</div>
+                    <div class="name">${s.title}</div>
+                    <div class="letter">${s.prefix}</div>
+                </button>
+            `).join('')}
+        `;
+        main.querySelectorAll('.service-tile').forEach(el => {
+            el.addEventListener('click', () => createTicket(SERVICES[el.dataset.idx]));
+        });
+    } else if (view === 'result' && ticket) {
+        const total = state.queue.length;
+        const wait = total > 0 ? `~${total * 7} мин` : '~5 мин';
+        main.innerHTML = `
+            <div class="kiosk-result">
+                <div class="label">Ваш талон</div>
+                <div class="number">${ticket.number}</div>
+                <div class="service-name">${ticket.service}</div>
+                <div class="info">Перед вами: ${total - 1 < 0 ? 0 : total - 1} · ожидание ${wait}</div>
+                <div class="printed">${ICO('check')} Талон выдан · демо</div>
+            </div>
+        `;
+        kioskTimer = setTimeout(() => renderKiosk('services'), 3500);
+    }
+}
+
+function createTicket(service) {
+    if (!state.counters[service.prefix]) state.counters[service.prefix] = 0;
+    state.counters[service.prefix]++;
+    const number = `${service.prefix}-${state.counters[service.prefix]}`;
+    const ticket = {
+        id: nextId++,
+        number,
+        service: service.title,
+        prefix: service.prefix,
+        createdAt: Date.now(),
+    };
+    state.queue.push(ticket);
+    flash(`Талон ${number} создан`);
+    renderKiosk('result', ticket);
+    renderOperator();
+    renderBoardQueue();
+}
+
+function renderOperator() {
+    document.getElementById('opQueueCount').textContent = state.queue.length;
+    const list = document.getElementById('opQueueList');
+    if (state.queue.length === 0) {
+        list.innerHTML = `<div class="empty-list">Очередь пуста</div>`;
+    } else {
+        list.innerHTML = state.queue.map((t) => {
+            const wait = Math.max(1, Math.round((Date.now() - t.createdAt) / 60000));
+            return `
+                <div class="item">
+                    <div class="num">${t.number}</div>
+                    <div class="info">
+                        <div class="svc">${t.service}</div>
+                        <div class="wait">Ждёт ${wait} мин</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    renderOperatorCurrent();
+}
+
+function renderOperatorCurrent() {
+    const cur = document.getElementById('opCurrent');
+    if (opTimerInterval) { clearInterval(opTimerInterval); opTimerInterval = null; }
+    if (opCallTimerInterval) { clearInterval(opCallTimerInterval); opCallTimerInterval = null; }
+
+    const op = state.operator;
+
+    if (op.status === 'idle') {
+        cur.innerHTML = `
+            <div class="placeholder">Нет активного талона</div>
+            <button class="op-btn op-btn-accent" id="btnCallNext" ${state.queue.length === 0 ? 'disabled style="opacity:0.5;cursor:not-allowed"' : ''}>
+                ${ICO('megaphone')} Вызвать следующего
+            </button>
+        `;
+        const btn = document.getElementById('btnCallNext');
+        if (btn && state.queue.length > 0) btn.addEventListener('click', callNext);
+        return;
+    }
+
+    if (op.status === 'called') {
+        const renderTime = () => {
+            const sec = Math.floor((Date.now() - op.calledAt) / 1000);
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            const el = document.getElementById('opCalledTime');
+            if (el) el.textContent = `${m}:${s}`;
+        };
+        cur.innerHTML = `
+            <div class="ticket-card called">
+                <div class="num">${op.ticket.number}</div>
+                <div class="svc">${op.ticket.service}</div>
+                <div class="called-info">Вызван <span id="opCalledTime">00:00</span> назад</div>
+            </div>
+            <button class="op-btn op-btn-primary" id="btnStart">${ICO('play')} Начать</button>
+            <div class="btn-grid-2">
+                <button class="op-btn op-btn-secondary" id="btnRecall">${ICO('refresh')} Повтор</button>
+                <button class="op-btn op-btn-danger" id="btnCancel">${ICO('x')} Отмена</button>
+            </div>
+        `;
+        document.getElementById('btnStart').addEventListener('click', startTicket);
+        document.getElementById('btnRecall').addEventListener('click', recallTicket);
+        document.getElementById('btnCancel').addEventListener('click', cancelTicket);
+        opCallTimerInterval = setInterval(renderTime, 1000);
+        return;
+    }
+
+    if (op.status === 'progress') {
+        const renderTime = () => {
+            const sec = Math.floor((Date.now() - op.startedAt) / 1000);
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            const el = document.getElementById('opProgressTime');
+            if (el) el.textContent = `${m}:${s}`;
+        };
+        cur.innerHTML = `
+            <div class="ticket-card progress">
+                <div class="num">${op.ticket.number}</div>
+                <div class="svc">${op.ticket.service}</div>
+                <div class="timer">${ICO('clock')} <span id="opProgressTime">00:00</span></div>
+            </div>
+            <button class="op-btn op-btn-success" id="btnFinish">${ICO('check')} Готово</button>
+            <button class="op-btn op-btn-danger" id="btnCancel2">${ICO('x')} Отмена</button>
+        `;
+        document.getElementById('btnFinish').addEventListener('click', finishTicket);
+        document.getElementById('btnCancel2').addEventListener('click', cancelTicket);
+        opTimerInterval = setInterval(renderTime, 1000);
+        renderTime();
+    }
+}
+
+function callNext() {
+    if (state.queue.length === 0) return;
+    const ticket = state.queue.shift();
+    state.operator = { ticket, status: 'called', calledAt: Date.now(), startedAt: null };
+    state.callsLog.unshift({ id: ticket.id, number: ticket.number, workplace: state.workplace, ts: Date.now() });
+    flash(`Вызван ${ticket.number} → Окно ${state.workplace}`);
+    speak(`Талон ${ticket.number}, пройдите к окну ${state.workplace}`);
+    renderOperator();
+    renderBoardCalling(ticket);
+    renderBoardQueue();
+}
+
+function recallTicket() {
+    const t = state.operator.ticket;
+    if (!t) return;
+    state.operator.calledAt = Date.now();
+    flash(`Повторный вызов ${t.number}`);
+    speak(`Талон ${t.number}, пройдите к окну ${state.workplace}`);
+    renderBoardCalling(t);
+    renderOperatorCurrent();
+}
+
+function startTicket() {
+    state.operator.status = 'progress';
+    state.operator.startedAt = Date.now();
+    flash(`Начато обслуживание ${state.operator.ticket.number}`);
+    renderOperatorCurrent();
+    document.getElementById('boardCurrent').classList.remove('calling');
+}
+
+function finishTicket() {
+    flash(`Готово: ${state.operator.ticket.number}`);
+    state.operator = { ticket: null, status: 'idle', calledAt: null, startedAt: null };
+    renderOperator();
+    renderBoardLatest();
+}
+
+function cancelTicket() {
+    flash(`Отменён ${state.operator.ticket.number}`);
+    state.operator = { ticket: null, status: 'idle', calledAt: null, startedAt: null };
+    renderOperator();
+    renderBoardLatest();
+}
+
+function renderBoardCalling(ticket) {
+    const cur = document.getElementById('boardCurrent');
+    cur.classList.remove('empty');
+    cur.classList.add('calling');
+    cur.innerHTML = `
+        <div class="label">Талон</div>
+        <div class="number">${ticket.number}</div>
+        <div class="arrow">${ICO('arrow-down')}</div>
+        <div class="wp-label">Окно</div>
+        <div class="workplace">${state.workplace}</div>
+    `;
+    setTimeout(() => cur.classList.remove('calling'), 5000);
+}
+
+function renderBoardLatest() {
+    const cur = document.getElementById('boardCurrent');
+    cur.classList.remove('calling');
+    if (state.callsLog.length === 0) {
+        cur.classList.add('empty');
+        cur.innerHTML = `<div class="empty-text">Ожидаем посетителей</div>`;
+        return;
+    }
+    cur.classList.remove('empty');
+    const latest = state.callsLog[0];
+    cur.innerHTML = `
+        <div class="label">Последний вызов</div>
+        <div class="number">${latest.number}</div>
+        <div class="arrow">${ICO('arrow-down')}</div>
+        <div class="wp-label">Окно</div>
+        <div class="workplace">${latest.workplace}</div>
+    `;
+}
+
+function renderBoardQueue() {
+    document.getElementById('boardQueueCount').textContent = state.queue.length;
+    const ul = document.getElementById('boardQueue');
+    if (state.queue.length === 0) {
+        ul.innerHTML = `<div class="empty-q">Очередь пуста</div>`;
+        return;
+    }
+    ul.innerHTML = state.queue.slice(0, 5).map(t => `
+        <li><span>${t.number}</span><span class="arr">→</span><span class="wp">${state.workplace}</span></li>
+    `).join('');
+}
+
+function resetAll(cancelDemo = true) {
+    if (cancelDemo) {
+        demoRun++;
+        state.autoDemo = false;
+        const btn = document.getElementById('btnAutoDemo');
+        btn.disabled = false;
+        btn.style.opacity = '1';
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    state.counters = {};
+    state.queue = [];
+    state.operator = { ticket: null, status: 'idle', calledAt: null, startedAt: null };
+    state.callsLog = [];
+    nextId = 1;
+    if (opTimerInterval) clearInterval(opTimerInterval);
+    if (opCallTimerInterval) clearInterval(opCallTimerInterval);
+    renderKiosk('services');
+    renderOperator();
+    renderBoardQueue();
+    renderBoardLatest();
+    setGuide(null);
+    flash('Сброшено');
+}
+
+async function runAutoDemo() {
+    if (state.autoDemo) return;
+    state.autoDemo = true;
+    document.getElementById('btnAutoDemo').disabled = true;
+    document.getElementById('btnAutoDemo').style.opacity = '0.5';
+
+    const run = ++demoRun;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const opQueue = (idx) => createTicket(SERVICES[idx]);
+
+    resetAll(false);
+
+    setGuide('Шаг 1: Посетитель подходит к терминалу...');
+    await sleep(1500); if (run !== demoRun) return;
+
+    setGuide('Шаг 2: Посетитель выбирает «Банковские карты» (А)');
+    opQueue(0); await sleep(2500); if (run !== demoRun) return;
+
+    setGuide('Шаг 3: Ещё посетитель — «Кредиты» (Б)');
+    opQueue(1); await sleep(2500); if (run !== demoRun) return;
+
+    setGuide('Шаг 4: Третий — «Вклады» (В)');
+    opQueue(2); await sleep(2500); if (run !== demoRun) return;
+
+    setGuide('Шаг 5: Оператор смотрит на очередь и нажимает «Вызвать следующего»');
+    await sleep(1500); if (run !== demoRun) return;
+    callNext();
+    await sleep(4500); if (run !== demoRun) return;
+
+    setGuide('Шаг 6: Талон пришёл к окну — оператор начинает обслуживание');
+    startTicket();
+    await sleep(3500); if (run !== demoRun) return;
+
+    setGuide('Шаг 7: Обслуживание завершено — нажимаем «Готово»');
+    finishTicket();
+    await sleep(2000); if (run !== demoRun) return;
+
+    setGuide('Шаг 8: Оператор вызывает следующего из очереди');
+    await sleep(1500); if (run !== demoRun) return;
+    callNext();
+    await sleep(4000); if (run !== demoRun) return;
+
+    setGuide('Демонстрация завершена. Нажмите «Сброс» или попробуйте сами.');
+    state.autoDemo = false;
+    document.getElementById('btnAutoDemo').disabled = false;
+    document.getElementById('btnAutoDemo').style.opacity = '1';
+}
+
+document.getElementById('btnAutoDemo').addEventListener('click', runAutoDemo);
+document.getElementById('btnVoice').addEventListener('click', () => {
+    state.voiceOn = !state.voiceOn;
+    const btn = document.getElementById('btnVoice');
+    const iconId = state.voiceOn ? 'i-volume' : 'i-volume-off';
+    btn.innerHTML = `<svg class="ic"><use href="#${iconId}"></use></svg> Голос`;
+    btn.setAttribute('aria-pressed',String(state.voiceOn));
+    btn.style.opacity = state.voiceOn ? '1' : '0.7';
+    if (state.voiceOn) speak('Голос включён');
+});
+
+if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', () => {});
+}
+
+renderKiosk('services');
+renderOperator();
+renderBoardQueue();
+renderBoardLatest();
+updateClocks();
+setInterval(updateClocks, 1000);
+setInterval(renderOperator, 30000);
+</script>
+
+</body>
+</html>
