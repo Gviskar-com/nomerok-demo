@@ -862,18 +862,75 @@ function setGuide(text) {
     else { el.classList.remove('hidden'); el.textContent = text; }
 }
 
-function speak(text) {
-    if (!state.voiceOn || !('speechSynthesis' in window)) return;
+// Playback uses the packaged Nomerok voice, never system TTS.
+let voiceContext, voiceRun = 0, activeSources = [];
+const decoded = new Map();
+function stopVoice() {
+    voiceRun++;
+    activeSources.splice(0).forEach(source => { try { source.stop(); } catch {} });
+}
+function unlockVoice() {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return Promise.reject(Error('AudioContext unavailable'));
+    voiceContext ||= new Context();
+    return voiceContext.state === 'running' ? Promise.resolve() : voiceContext.resume();
+}
+function audioFiles(ticketNumber, workplace) {
+    const m = /^([АБВГК])-(\d+)$/.exec(ticketNumber);
+    if (!m) return [];
+    function number(n) {
+        if (!Number.isInteger(n) || n < 1 || n > 999) return [];
+        const h = Math.floor(n / 100) * 100;
+        return h && h !== n ? [h, n-h] : [n];
+    }
+    const chunks = number(+m[2]);
+    const desk = number(+workplace);
+    if (!chunks.length || !desk.length) return [];
+    return ['phrase-ticket.mp3', `letter-${m[1].charCodeAt(0)}.mp3`,
+        ...chunks.map(n => `num-${n}.mp3`), 'phrase-window.mp3', ...desk.map(n => `num-${n}.mp3`)];
+}
+function voiceBuffer(file) {
+    if (!decoded.has(file)) {
+        const ready = fetch(new URL(`./voice/${file}`, document.baseURI)).then(response => {
+            if (!response.ok) throw Error(`Voice clip unavailable: ${file}`);
+            return response.arrayBuffer();
+        }).then(bytes => voiceContext.decodeAudioData(bytes)).catch(error => {
+            decoded.delete(file);
+            throw error;
+        });
+        decoded.set(file, ready);
+    }
+    return decoded.get(file);
+}
+async function announce(ticketNumber, workplace) {
+    stopVoice();
+    if (!state.voiceOn) return;
+    const run = voiceRun, files = audioFiles(ticketNumber, workplace);
+    if (!files.length) { flash('Для этого номера нет голосового объявления'); return; }
     try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'ru-RU';
-        u.rate = 1.0;
-        const voices = window.speechSynthesis.getVoices();
-        const ru = voices.find(v => /^ru/i.test(v.lang));
-        if (ru) u.voice = ru;
-        window.speechSynthesis.speak(u);
-    } catch {}
+        await unlockVoice();
+        const clips = await Promise.all(files.map(voiceBuffer));
+        if (run !== voiceRun || !state.voiceOn) return;
+        let at = voiceContext.currentTime + 0.035;
+        for (const clip of clips) {
+            const source = voiceContext.createBufferSource();
+            source.buffer = clip;
+            source.connect(voiceContext.destination);
+            activeSources.push(source);
+            source.onended = () => {
+                activeSources = activeSources.filter(item => item !== source);
+                source.disconnect();
+            };
+            source.start(at);
+            at += clip.duration + 0.035;
+        }
+    } catch (error) {
+        if (run === voiceRun) {
+            stopVoice();
+            flash('Не удалось воспроизвести объявление');
+            console.warn(error.message);
+        }
+    }
 }
 
 function updateClocks() {
@@ -998,7 +1055,7 @@ function renderOperatorCurrent() {
             </div>
             <button class="op-btn op-btn-primary" id="btnStart">${ICO('play')} Начать</button>
             <div class="btn-grid-2">
-                <button class="op-btn op-btn-secondary" id="btnRecall">${ICO('refresh')} Повтор</button>
+                <button class="op-btn op-btn-secondary" id="btnRecall">${ICO('refresh')} Повторить вызов</button>
                 <button class="op-btn op-btn-danger" id="btnCancel">${ICO('x')} Отмена</button>
             </div>
         `;
@@ -1039,7 +1096,7 @@ function callNext() {
     state.operator = { ticket, status: 'called', calledAt: Date.now(), startedAt: null };
     state.callsLog.unshift({ id: ticket.id, number: ticket.number, workplace: state.workplace, ts: Date.now() });
     flash(`Вызван ${ticket.number} → Окно ${state.workplace}`);
-    speak(`Талон ${ticket.number}, пройдите к окну ${state.workplace}`);
+    announce(ticket.number, state.workplace);
     renderOperator();
     renderBoardCalling(ticket);
     renderBoardQueue();
@@ -1047,11 +1104,11 @@ function callNext() {
 
 function recallTicket() {
     const t = state.operator.ticket;
-    if (!t) return;
+    if (!t || state.operator.status !== 'called') return;
     state.operator.calledAt = Date.now();
-    flash(`Повторный вызов ${t.number}`);
-    speak(`Талон ${t.number}, пройдите к окну ${state.workplace}`);
-    renderBoardCalling(t);
+    flash(`Повторный вызов ${t.number} → Окно ${state.workplace}`);
+    announce(t.number, state.workplace);
+    renderBoardCalling(t, true);
     renderOperatorCurrent();
 }
 
@@ -1077,21 +1134,26 @@ function cancelTicket() {
     renderBoardLatest();
 }
 
-function renderBoardCalling(ticket) {
+let boardHighlightTimer;
+function renderBoardCalling(ticket, repeat = false) {
+    clearTimeout(boardHighlightTimer);
     const cur = document.getElementById('boardCurrent');
     cur.classList.remove('empty');
+    cur.classList.remove('calling');
+    void cur.offsetWidth; // Restart the board highlight on repeat.
     cur.classList.add('calling');
     cur.innerHTML = `
-        <div class="label">Талон</div>
+        <div class="label">${repeat ? 'Повторный вызов' : 'Талон'}</div>
         <div class="number">${ticket.number}</div>
         <div class="arrow">${ICO('arrow-down')}</div>
         <div class="wp-label">Окно</div>
         <div class="workplace">${state.workplace}</div>
     `;
-    setTimeout(() => cur.classList.remove('calling'), 5000);
+    boardHighlightTimer = setTimeout(() => cur.classList.remove('calling'), 5000);
 }
 
 function renderBoardLatest() {
+    clearTimeout(boardHighlightTimer);
     const cur = document.getElementById('boardCurrent');
     cur.classList.remove('calling');
     if (state.callsLog.length === 0) {
@@ -1130,7 +1192,7 @@ function resetAll(cancelDemo = true) {
         btn.disabled = false;
         btn.style.opacity = '1';
     }
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    stopVoice();
     state.counters = {};
     state.queue = [];
     state.operator = { ticket: null, status: 'idle', calledAt: null, startedAt: null };
@@ -1175,15 +1237,19 @@ async function runAutoDemo() {
     callNext();
     await sleep(4500); if (run !== demoRun) return;
 
-    setGuide('Шаг 6: Талон пришёл к окну — оператор начинает обслуживание');
+    setGuide('Шаг 6: Посетитель не подошёл — оператор повторяет вызов того же талона');
+    recallTicket();
+    await sleep(4200); if (run !== demoRun) return;
+
+    setGuide('Шаг 7: Посетитель подошёл — оператор начинает обслуживание');
     startTicket();
     await sleep(3500); if (run !== demoRun) return;
 
-    setGuide('Шаг 7: Обслуживание завершено — нажимаем «Готово»');
+    setGuide('Шаг 8: Обслуживание завершено — нажимаем «Готово»');
     finishTicket();
     await sleep(2000); if (run !== demoRun) return;
 
-    setGuide('Шаг 8: Оператор вызывает следующего из очереди');
+    setGuide('Шаг 9: Оператор вызывает следующего из очереди');
     await sleep(1500); if (run !== demoRun) return;
     callNext();
     await sleep(4000); if (run !== demoRun) return;
@@ -1202,13 +1268,11 @@ document.getElementById('btnVoice').addEventListener('click', () => {
     btn.innerHTML = `<svg class="ic"><use href="#${iconId}"></use></svg> Голос`;
     btn.setAttribute('aria-pressed',String(state.voiceOn));
     btn.style.opacity = state.voiceOn ? '1' : '0.7';
-    if (state.voiceOn) speak('Голос включён');
+    if (!state.voiceOn) { stopVoice(); return; }
+    unlockVoice().then(() => Promise.all(['phrase-ticket.mp3','phrase-window.mp3','num-1.mp3'].map(voiceBuffer))).catch(() => {
+        if (state.voiceOn) flash('Не удалось включить голос');
+    });
 });
-
-if ('speechSynthesis' in window) {
-    window.speechSynthesis.getVoices();
-    window.speechSynthesis.addEventListener?.('voiceschanged', () => {});
-}
 
 renderKiosk('services');
 renderOperator();
